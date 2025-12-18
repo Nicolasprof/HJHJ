@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pintar Linhas — FIEL (Página8 → Lista)</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#0f1a33; --muted:#a9b4d0; --text:#e9eeff;
+      --line:#223056; --hl:#cfe8ff; --hlText:#0b1220;
+      --ok:#2dd4bf; --warn:#fbbf24;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b1220;color:var(--text)}
+    header{padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,18,32,.92);backdrop-filter: blur(6px)}
+    h1{margin:0;font-size:16px}
+    p{margin:6px 0 0;color:var(--muted);font-size:12px}
+    main{padding:16px 18px;max-width:1400px;margin:0 auto}
+    .grid{display:grid;gap:14px}
+    @media(min-width:1100px){.grid{grid-template-columns:1fr 1fr}}
+    .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(255,255,255,.03)}
+    .card h2{margin:0 0 8px;font-size:14px}
+    .hint{margin:0 0 10px;color:var(--muted);font-size:12px}
+    textarea{
+      width:100%;min-height:240px;resize:vertical;
+      background:#071027;color:var(--text);
+      border:1px solid var(--line);border-radius:12px;
+      padding:10px 12px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px;line-height:1.35;outline:none;
+    }
+    textarea:focus{border-color:rgba(122,167,255,.8);box-shadow:0 0 0 3px rgba(122,167,255,.15)}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:12px;color:var(--muted)}
+    input[type="text"]{
+      background:#071027;color:var(--text);
+      border:1px solid var(--line);border-radius:10px;
+      padding:8px 10px;font-size:12px;outline:none;min-width:120px;
+    }
+    input[type="text"]:focus{border-color:rgba(122,167,255,.8);box-shadow:0 0 0 3px rgba(122,167,255,.15)}
+    .checks{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+    .checks label{display:flex;gap:8px;align-items:center;color:var(--text);font-size:12px}
+    .btnbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    button{
+      background:linear-gradient(180deg, rgba(122,167,255,.95), rgba(83,130,255,.95));
+      color:#061026;border:0;border-radius:12px;
+      padding:10px 12px;font-weight:800;font-size:12px;cursor:pointer;
+    }
+    button.secondary{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:700}
+    .stats{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+    .pill{border:1px solid var(--line);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.02)}
+    .pill strong{color:var(--text)}
+    .ok{color:var(--ok)} .warn{color:var(--warn)}
+    .out{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#071027;display:none}
+    .outheader{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .badge{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted)}
+    table{width:100%;border-collapse:collapse}
+    th, td{border-bottom:1px solid rgba(34,48,86,.6);padding:8px 10px;font-size:12px;vertical-align:top}
+    th{position:sticky;top:0;background:#071027;color:var(--muted);text-align:left}
+    tr.match td{background:var(--hl);color:var(--hlText);border-bottom:1px solid rgba(11,18,32,.2)}
+    .small{font-size:11px;color:var(--muted);margin-top:6px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Pintar Linhas — comparando Página8 (FIEL) com Lista</h1>
+  <p>Cole os dados das duas abas. Se na Página8 estiver tudo na coluna A, marque a opção e o sistema extrai número/nome do texto.</p>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>1) Página8 (Critério)</h2>
+      <p class="hint">Cole a coluna A (ou a tabela inteira). O sistema vai procurar “FIEL” e extrair Número+Nome da mesma célula se necessário.</p>
+
+      <div class="row">
+        <div class="field">
+          <label>Coluna do texto (Página8)</label>
+          <input id="cAll" type="text" value="A" />
+        </div>
+        <div class="field">
+          <label>Status aceito</label>
+          <input id="statusTxt" type="text" value="FIEL" />
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input id="cHasHeader" type="checkbox" checked /> Primeira linha é cabeçalho</label>
+        <label><input id="singleColMode" type="checkbox" checked /> Página8: tudo na coluna A (mesma célula tem FIEL + número + nome)</label>
+        <label><input id="includeAmbos" type="checkbox" /> Considerar também “AMBOS”</label>
+        <label><input id="digitsOnly" type="checkbox" checked /> Normalizar Número (manter só dígitos)</label>
+        <label><input id="normName" type="checkbox" checked /> Normalizar Nome (trim/maiusc.)</label>
+      </div>
+
+      <textarea id="critText" placeholder="Cole aqui os dados da Página8 (Ctrl+V)"></textarea>
+      <div class="small">Exemplos aceitos na coluna A: “FIEL 12345 JOAO SILVA”, “JOAO SILVA - 12345 - FIEL”, “FIEL;12345;JOAO SILVA”.</div>
+    </section>
+
+    <section class="card">
+      <h2>2) Lista (onde vai pintar)</h2>
+      <p class="hint">Cole a tabela da lista. Por padrão: Número na coluna A e Nome na coluna J.</p>
+
+      <div class="row">
+        <div class="field">
+          <label>Número (coluna na Lista)</label>
+          <input id="lNum" type="text" value="A" />
+        </div>
+        <div class="field">
+          <label>Nome (coluna na Lista)</label>
+          <input id="lNome" type="text" value="J" />
+        </div>
+        <div class="field">
+          <label>Até qual coluna mostrar</label>
+          <input id="showTo" type="text" value="Z" />
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input id="lHasHeader" type="checkbox" checked /> Primeira linha é cabeçalho</label>
+      </div>
+
+      <textarea id="listText" placeholder="Cole aqui os dados da Lista (Ctrl+V)"></textarea>
+
+      <div class="btnbar">
+        <button id="runBtn">Vasculhar e Pintar</button>
+        <button id="clearBtn" class="secondary">Limpar</button>
+      </div>
+
+      <div class="stats" id="stats"></div>
+      <div class="small">Importante: o “match” é por (Número + Nome). Se seu nome na Página8 estiver abreviado diferente da Lista, não vai casar.</div>
+    </section>
+  </div>
+
+  <section class="out" id="outBox">
+    <div class="outheader">
+      <div style="display:flex;gap:10px;align-items:center">
+        <strong>Resultado</strong>
+        <span class="badge" id="matchBadge">0 linhas pintadas</span>
+        <span class="badge" id="rowBadge">0 linhas</span>
+      </div>
+      <div class="small">Linhas encontradas ficam em azul claro.</div>
+    </div>
+    <div style="max-height:520px; overflow:auto;">
+      <table id="outTable"></table>
+    </div>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function colToIndex(col){
+    const s = String(col || '').trim().toUpperCase();
+    if(!s) return null;
+    let n = 0;
+    for(let i=0;i<s.length;i++){
+      const c = s.charCodeAt(i);
+      if(c < 65 || c > 90) return null;
+      n = n * 26 + (c - 64);
+    }
+    return n - 1;
+  }
+  function indexToCol(index){
+    let n = index + 1, s = '';
+    while(n > 0){
+      const r = (n - 1) % 26;
+      s = String.fromCharCode(65 + r) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function detectDelimiter(text){
+    if (text.includes('\t')) return '\t';
+    const comma = (text.match(/,/g) || []).length;
+    const semi = (text.match(/;/g) || []).length;
+    return semi > comma ? ';' : ',';
+  }
+  function parseCSVLine(line, delim){
+    const out = [];
+    let cur = '', inQ = false;
+    for(let i=0;i<line.length;i++){
+      const ch = line[i];
+      if (ch === '"'){
+        if (inQ && line[i+1] === '"'){ cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === delim && !inQ){
+        out.push(cur); cur = '';
+      } else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  function parseTable(text){
+    const raw = String(text || '').replace(/\r/g,'').trim();
+    if(!raw) return [];
+    const delim = detectDelimiter(raw);
+    const lines = raw.split('\n').filter(l => l.trim().length>0);
+    return lines.map(line => delim === '\t' ? line.split('\t') : parseCSVLine(line, delim));
+  }
+
+  function normNumber(v, digitsOnly){
+    if(v === null || v === undefined) return '';
+    let s = String(v).trim();
+    if(!s) return '';
+    if(digitsOnly){
+      const d = s.replace(/\D+/g,'');
+      return d || s.toUpperCase();
+    }
+    return s.toUpperCase();
+  }
+  function normNome(v, enabled){
+    if(v === null || v === undefined) return '';
+    let s = String(v);
+    s = enabled ? s.trim().replace(/\s+/g,' ').toUpperCase() : s.trim();
+    return s;
+  }
+  function keyOf(num, nome){ return `${num}|${nome}`; }
+
+  // Extrai (statusOk, num, nome) de UMA célula (coluna A da Página8)
+  function extractFromSingleCell(text, statusTxt, includeAmbos, digitsOnly, normNameOn){
+    let s = String(text || '').trim();
+    if(!s) return { ok:false, num:'', nome:'' };
+
+    const up = s.toUpperCase();
+
+    const statusOk =
+      up.includes(statusTxt) ||
+      (includeAmbos && up.includes('AMBOS'));
+
+    if(!statusOk) return { ok:false, num:'', nome:'' };
+
+    // remove palavras de status para não atrapalhar o nome
+    let cleaned = up;
+    const esc = statusTxt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    cleaned = cleaned.replace(new RegExp(`\\b${esc}\\b`, 'g'), ' ');
+    cleaned = cleaned.replace(/\bAMBOS\b/g, ' ');
+
+    // número: primeiro bloco grande de dígitos (3+)
+    // se seu número for curto, troque {3,} para {1,}
+    const mNum = cleaned.match(/\d{3,}/);
+    let num = mNum ? mNum[0] : '';
+    num = normNumber(num, digitsOnly);
+
+    // nome: pega letras e espaços (remove números e pontuação)
+    // tenta reconstruir um nome “limpo”
+    let nome = cleaned
+      .replace(/\d+/g, ' ')
+      .replace(/[^A-ZÀ-Ü\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    nome = normNome(nome, normNameOn);
+
+    if(!num || !nome) return { ok:false, num:'', nome:'' };
+    return { ok:true, num, nome };
+  }
+
+  function setStats(items){
+    const box = $('stats');
+    box.innerHTML = '';
+    for(const it of items){
+      const div = document.createElement('div');
+      div.className = 'pill';
+      div.innerHTML = `${it.label} <strong class="${it.cls||''}">${it.value}</strong>`;
+      box.appendChild(div);
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function buildOutputTable(rows, matches, showToIdx, hasHeader){
+    const table = $('outTable');
+    table.innerHTML = '';
+
+    const headerRow = hasHeader ? rows[0] : null;
+    const bodyRows = hasHeader ? rows.slice(1) : rows;
+    const maxCols = Math.min(showToIdx + 1, Math.max(...rows.map(r => r.length), 1));
+
+    const thead = document.createElement('thead');
+    const trh = document.createElement('tr');
+    for(let c=0;c<maxCols;c++){
+      const th = document.createElement('th');
+      th.textContent = (headerRow && String(headerRow[c]||'').trim()) ? String(headerRow[c]).trim() : indexToCol(c);
+      trh.appendChild(th);
+    }
+    thead.appendChild(trh);
+    table.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    bodyRows.forEach((r, i)=>{
+      const tr = document.createElement('tr');
+      if(matches[i]) tr.classList.add('match');
+      for(let c=0;c<maxCols;c++){
+        const td = document.createElement('td');
+        td.innerHTML = escapeHtml(r[c] ?? '');
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+  }
+
+  function run(){
+    const critRows = parseTable($('critText').value);
+    const listRows = parseTable($('listText').value);
+
+    const cAllIdx = colToIndex($('cAll').value);
+    const lNumIdx = colToIndex($('lNum').value);
+    const lNomeIdx = colToIndex($('lNome').value);
+    const showToIdx = colToIndex($('showTo').value);
+
+    const cHasHeader = $('cHasHeader').checked;
+    const lHasHeader = $('lHasHeader').checked;
+    const singleColMode = $('singleColMode').checked;
+
+    const statusTxt = String($('statusTxt').value || 'FIEL').trim().toUpperCase();
+    const includeAmbos = $('includeAmbos').checked;
+    const digitsOnly = $('digitsOnly').checked;
+    const normNameOn = $('normName').checked;
+
+    const errs = [];
+    if(critRows.length === 0) errs.push('Cole os dados da Página8.');
+    if(listRows.length === 0) errs.push('Cole os dados da Lista.');
+    if(cAllIdx === null) errs.push('Coluna da Página8 inválida (ex.: A).');
+    if(lNumIdx === null || lNomeIdx === null) errs.push('Colunas da Lista inválidas (Número/Nome).');
+    if(showToIdx === null) errs.push('Coluna "Até qual coluna mostrar" inválida.');
+
+    if(errs.length){
+      setStats([{label:'Erro:', value: errs.join(' | '), cls:'warn'}]);
+      $('outBox').style.display = 'none';
+      return;
+    }
+
+    // Monta SET de chaves aceitas a partir da Página8
+    const critData = cHasHeader ? critRows.slice(1) : critRows;
+    const ok = new Set();
+    let critUsed = 0;
+
+    for(const r of critData){
+      const cell = r[cAllIdx] ?? '';
+      if(singleColMode){
+        const ex = extractFromSingleCell(cell, statusTxt, includeAmbos, digitsOnly, normNameOn);
+        if(ex.ok){
+          ok.add(keyOf(ex.num, ex.nome));
+          critUsed++;
+        }
+      } else {
+        // fallback: se você desmarcar o modo, o comportamento vira:
+        // coluna A precisa ter FIEL e também o mesmo texto precisa conter número e nome
+        const ex = extractFromSingleCell(cell, statusTxt, includeAmbos, digitsOnly, normNameOn);
+        if(ex.ok){
+          ok.add(keyOf(ex.num, ex.nome));
+          critUsed++;
+        }
+      }
+    }
+
+    // Matches na lista por (Número + Nome)
+    const listData = lHasHeader ? listRows.slice(1) : listRows;
+    const matches = [];
+    let matchCount = 0;
+
+    for(const r of listData){
+      const num = normNumber(r[lNumIdx], digitsOnly);
+      const nome = normNome(r[lNomeIdx], normNameOn);
+      const m = !!(num && nome && ok.has(keyOf(num, nome)));
+      matches.push(m);
+      if(m) matchCount++;
+    }
+
+    $('outBox').style.display = 'block';
+    $('matchBadge').textContent = `${matchCount} linhas pintadas`;
+    $('rowBadge').textContent = `${listData.length} linhas na lista`;
+
+    buildOutputTable(listRows, matches, showToIdx, lHasHeader);
+
+    setStats([
+      {label:'Página8 (linhas lidas):', value: critData.length},
+      {label:'Página8 (linhas FIEL válidas):', value: critUsed, cls:'ok'},
+      {label:'Chaves únicas (Página8):', value: ok.size, cls:'ok'},
+      {label:'Lista (linhas lidas):', value: listData.length},
+      {label:'Linhas pintadas:', value: matchCount, cls: matchCount ? 'ok' : 'warn'}
+    ]);
+  }
+
+  function clearAll(){
+    $('critText').value = '';
+    $('listText').value = '';
+    $('outTable').innerHTML = '';
+    $('outBox').style.display = 'none';
+    setStats([{label:'Pronto:', value:'Cole os dois dados e clique em “Vasculhar e Pintar”.', cls:'ok'}]);
+  }
+
+  $('runBtn').addEventListener('click', run);
+  $('clearBtn').addEventListener('click', clearAll);
+  clearAll();
+</script>
+</body>
+</html>
